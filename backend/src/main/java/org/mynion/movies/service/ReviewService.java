@@ -14,6 +14,7 @@ import org.mynion.movies.exception.ReviewNotFoundException;
 import org.mynion.movies.exception.UserNotFoundException;
 import org.mynion.movies.mapper.ReviewMapper;
 import org.mynion.movies.repository.ReviewRepository;
+import org.mynion.movies.repository.ReviewLikeRepository;
 import org.mynion.movies.repository.UserRepo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,17 +28,20 @@ public class ReviewService {
     private final UserRepo userRepo;
     private final MediaItemService mediaItemService;
     private final ReviewMapper reviewMapper;
+    private final ReviewLikeRepository reviewLikeRepository;
 
     public ReviewService(
             ReviewRepository reviewRepository,
             UserRepo userRepo,
             MediaItemService mediaItemService,
-            ReviewMapper reviewMapper
+            ReviewMapper reviewMapper,
+            ReviewLikeRepository reviewLikeRepository
     ) {
         this.reviewRepository = reviewRepository;
         this.userRepo = userRepo;
         this.mediaItemService = mediaItemService;
         this.reviewMapper = reviewMapper;
+        this.reviewLikeRepository = reviewLikeRepository;
     }
 
     @Transactional
@@ -45,7 +49,6 @@ public class ReviewService {
             CreateReviewRequestDto request,
             Long userId
     ) {
-
         User user = userRepo.findById(userId)
                 .orElseThrow(UserNotFoundException::new);
 
@@ -71,11 +74,14 @@ public class ReviewService {
 
         Review saved = reviewRepository.saveAndFlush(review);
 
-        return reviewMapper.toDto(saved);
+        return buildResponse(saved, userId);
     }
 
     @Transactional(readOnly = true)
-    public ReviewResponseDto getReview(Long reviewId, Long userId) {
+    public ReviewResponseDto getReview(
+            Long reviewId,
+            Long userId
+    ) {
         Review review = reviewRepository.findById(reviewId)
                 .orElseThrow(ReviewNotFoundException::new);
 
@@ -84,24 +90,24 @@ public class ReviewService {
             throw new ReviewNotFoundException();
         }
 
-        return reviewMapper.toDto(review);
+        return buildResponse(review, userId);
     }
 
     @Transactional(readOnly = true)
     public List<ReviewResponseDto> getUserReviews(Long userId) {
         return reviewRepository.findByUserId(userId)
                 .stream()
-                .map(reviewMapper::toDto)
+                .map(review -> buildResponse(review, userId))
                 .toList();
     }
-
 
     @Transactional(readOnly = true)
     public List<ReviewResponseDto> getMediaReviews(
             MediaType mediaType,
             Long tmdbId,
             Integer seasonNumber,
-            Integer episodeNumber
+            Integer episodeNumber,
+            Long userId
     ) {
         return mediaItemService
                 .findExisting(
@@ -116,11 +122,10 @@ public class ReviewService {
                                 Visibility.PUBLIC
                         )
                         .stream()
-                        .map(reviewMapper::toDto)
+                        .map(review -> buildResponse(review, userId))
                         .toList())
                 .orElse(List.of());
     }
-
 
     @Transactional
     public ReviewResponseDto updateReview(
@@ -141,7 +146,7 @@ public class ReviewService {
 
         reviewRepository.flush();
 
-        return reviewMapper.toDto(review);
+        return buildResponse(review, userId);
     }
 
     @Transactional
@@ -154,5 +159,29 @@ public class ReviewService {
         }
 
         reviewRepository.delete(review);
+    }
+
+    private ReviewResponseDto buildResponse(
+            Review review,
+            Long userId
+    ) {
+        if (review.getVisibility() == Visibility.PRIVATE) {
+            return reviewMapper.toDto(review, 0, false);
+        }
+
+        long likesCount =
+                reviewLikeRepository.countByReviewId(review.getId());
+
+        boolean likedByCurrentUser = userId != null
+                && reviewLikeRepository.existsByReviewIdAndUserId(
+                review.getId(),
+                userId
+        );
+
+        return reviewMapper.toDto(
+                review,
+                likesCount,
+                likedByCurrentUser
+        );
     }
 }

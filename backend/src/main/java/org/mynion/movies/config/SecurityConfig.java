@@ -99,6 +99,23 @@ public class SecurityConfig {
                                 "/api/ratings/{id}",
                                 "/api/ratings/media/stats"
                         ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/reviews/*/like"
+                        ).authenticated()
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/reviews/*/like"
+                        ).authenticated()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/reviews/*/likes"
+                        ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/reviews/me"
+                        ).authenticated()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/reviews/media",
                                 "/api/reviews/{id}"
