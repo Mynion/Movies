@@ -6,6 +6,7 @@ import org.mynion.movies.entity.User;
 import org.mynion.movies.repository.UserRepo;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.mynion.movies.enums.UserRole;
 
 import java.time.Instant;
 
@@ -29,7 +30,7 @@ public class AuthService {
         }
 
         User user = new User();
-        user.setRole("user");
+        user.setRole(UserRole.USER);
         user.setUsername(request.username());
         user.setEmail(request.email());
         user.setPasswordHash(passwordEncoder.encode(request.password()));

@@ -245,4 +245,34 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status)
                 .body(new ApiErrorDto(status.value(), ex.getMessage()));
     }
+
+    @ExceptionHandler(ReportNotFoundException.class)
+    public ResponseEntity<ApiErrorDto> handleReportNotFound(
+            ReportNotFoundException ex
+    ) {
+        HttpStatus status = HttpStatus.NOT_FOUND;
+
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(status.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidReportStatusException.class)
+    public ResponseEntity<ApiErrorDto> handleInvalidReportStatus(
+            InvalidReportStatusException ex
+    ) {
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(status.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(ReportAlreadyResolvedException.class)
+    public ResponseEntity<ApiErrorDto> handleReportAlreadyResolved(
+            ReportAlreadyResolvedException ex
+    ) {
+        HttpStatus status = HttpStatus.CONFLICT;
+
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(status.value(), ex.getMessage()));
+    }
 }

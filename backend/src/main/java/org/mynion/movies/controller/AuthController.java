@@ -81,8 +81,16 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
+        boolean isAdmin = authentication.getAuthorities()
+                .stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_ADMIN"));
+
         return ResponseEntity.ok(
-                Map.of("username", authentication.getName())
+                Map.of(
+                        "username", authentication.getName(),
+                        "role", isAdmin ? "ADMIN" : "USER"
+                )
         );
     }
 }
