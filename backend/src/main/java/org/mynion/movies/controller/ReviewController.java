@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.*;
 import org.mynion.movies.dto.review.ReviewLikeResponseDto;
 import org.mynion.movies.service.ReviewLikeService;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.mynion.movies.dto.report.ReportRequestDto;
+import org.mynion.movies.dto.report.ReportResponseDto;
+import org.mynion.movies.service.ReportService;
 
 import java.util.List;
 
@@ -29,15 +32,18 @@ public class ReviewController {
     private final ReviewService reviewService;
     private final UserRepo userRepo;
     private final ReviewLikeService reviewLikeService;
+    private final ReportService reportService;
 
     public ReviewController(
             ReviewService reviewService,
             UserRepo userRepo,
-            ReviewLikeService reviewLikeService
+            ReviewLikeService reviewLikeService,
+            ReportService reportService
     ) {
         this.reviewService = reviewService;
         this.userRepo = userRepo;
         this.reviewLikeService = reviewLikeService;
+        this.reportService = reportService;
     }
 
     @PostMapping
@@ -173,5 +179,19 @@ public class ReviewController {
         }
 
         return getCurrentUserId(authentication);
+    }
+
+    @PostMapping("/{id}/report")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReportResponseDto createReport(
+            @PathVariable @Positive Long id,
+            @Valid @RequestBody ReportRequestDto request,
+            Authentication authentication
+    ) {
+        return reportService.createReport(
+                id,
+                getCurrentUserId(authentication),
+                request
+        );
     }
 }

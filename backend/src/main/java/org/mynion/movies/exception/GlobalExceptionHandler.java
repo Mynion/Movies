@@ -225,4 +225,24 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(new ApiErrorDto(403, ex.getMessage()));
     }
+
+    @ExceptionHandler(ReportAlreadyExistsException.class)
+    public ResponseEntity<ApiErrorDto> handleReportAlreadyExists(
+            ReportAlreadyExistsException ex
+    ) {
+        HttpStatus status = HttpStatus.CONFLICT;
+
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(status.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(SelfReportException.class)
+    public ResponseEntity<ApiErrorDto> handleSelfReport(
+            SelfReportException ex
+    ) {
+        HttpStatus status = HttpStatus.FORBIDDEN;
+
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(status.value(), ex.getMessage()));
+    }
 }
