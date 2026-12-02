@@ -100,10 +100,13 @@ public class SecurityConfig {
                                 "/api/ratings/media/stats"
                         ).permitAll()
                         .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/reviews/*/comments"
+                        ).permitAll()
+                        .requestMatchers(
                                 HttpMethod.PUT,
                                 "/api/reviews/*/like"
                         ).authenticated()
-
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/api/reviews/*/like"

@@ -11,7 +11,8 @@ public class ReviewMapper {
     public ReviewResponseDto toDto(
             Review review,
             long likesCount,
-            boolean likedByCurrentUser
+            boolean likedByCurrentUser,
+            long commentsCount
     ) {
         MediaItem mediaItem = review.getMediaItem();
 
@@ -29,7 +30,8 @@ public class ReviewMapper {
                 review.getVisibility(),
                 review.getCreatedAt(),
                 likesCount,
-                likedByCurrentUser
+                likedByCurrentUser,
+                commentsCount
         );
     }
 

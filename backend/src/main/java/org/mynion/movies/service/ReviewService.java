@@ -18,6 +18,7 @@ import org.mynion.movies.repository.ReviewLikeRepository;
 import org.mynion.movies.repository.UserRepo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.mynion.movies.repository.CommentRepository;
 
 import java.util.List;
 
@@ -29,19 +30,22 @@ public class ReviewService {
     private final MediaItemService mediaItemService;
     private final ReviewMapper reviewMapper;
     private final ReviewLikeRepository reviewLikeRepository;
+    private final CommentRepository commentRepository;
 
     public ReviewService(
             ReviewRepository reviewRepository,
             UserRepo userRepo,
             MediaItemService mediaItemService,
             ReviewMapper reviewMapper,
-            ReviewLikeRepository reviewLikeRepository
+            ReviewLikeRepository reviewLikeRepository,
+            CommentRepository commentRepository
     ) {
         this.reviewRepository = reviewRepository;
         this.userRepo = userRepo;
         this.mediaItemService = mediaItemService;
         this.reviewMapper = reviewMapper;
         this.reviewLikeRepository = reviewLikeRepository;
+        this.commentRepository = commentRepository;
     }
 
     @Transactional
@@ -166,7 +170,7 @@ public class ReviewService {
             Long userId
     ) {
         if (review.getVisibility() == Visibility.PRIVATE) {
-            return reviewMapper.toDto(review, 0, false);
+            return reviewMapper.toDto(review, 0, false, 0);
         }
 
         long likesCount =
@@ -178,10 +182,14 @@ public class ReviewService {
                 userId
         );
 
+        long commentsCount =
+                commentRepository.countByReviewId(review.getId());
+
         return reviewMapper.toDto(
                 review,
                 likesCount,
-                likedByCurrentUser
+                likedByCurrentUser,
+                commentsCount
         );
     }
 }

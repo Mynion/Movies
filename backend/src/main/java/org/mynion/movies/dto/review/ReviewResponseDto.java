@@ -19,6 +19,7 @@ public record ReviewResponseDto(
         Visibility visibility,
         Instant createdAt,
         long likesCount,
-        boolean likedByCurrentUser
+        boolean likedByCurrentUser,
+        long commentsCount
 ) {
 }
