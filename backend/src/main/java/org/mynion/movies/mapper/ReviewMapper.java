@@ -8,7 +8,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class ReviewMapper {
 
-    public ReviewResponseDto toDto(Review review) {
+    public ReviewResponseDto toDto(
+            Review review,
+            long likesCount,
+            boolean likedByCurrentUser,
+            long commentsCount
+    ) {
         MediaItem mediaItem = review.getMediaItem();
 
         return new ReviewResponseDto(
@@ -23,7 +28,10 @@ public class ReviewMapper {
                 review.getTitle(),
                 review.getContent(),
                 review.getVisibility(),
-                review.getCreatedAt()
+                review.getCreatedAt(),
+                likesCount,
+                likedByCurrentUser,
+                commentsCount
         );
     }
 

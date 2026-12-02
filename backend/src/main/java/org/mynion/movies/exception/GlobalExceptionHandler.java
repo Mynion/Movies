@@ -209,4 +209,40 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ApiErrorDto(404, ex.getMessage()));
     }
+
+    @ExceptionHandler(CommentNotFoundException.class)
+    public ResponseEntity<ApiErrorDto> handleCommentNotFound(
+            CommentNotFoundException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiErrorDto(404, ex.getMessage()));
+    }
+
+    @ExceptionHandler(CommentAccessDeniedException.class)
+    public ResponseEntity<ApiErrorDto> handleCommentAccessDenied(
+            CommentAccessDeniedException     ex
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ApiErrorDto(403, ex.getMessage()));
+    }
+
+    @ExceptionHandler(ReportAlreadyExistsException.class)
+    public ResponseEntity<ApiErrorDto> handleReportAlreadyExists(
+            ReportAlreadyExistsException ex
+    ) {
+        HttpStatus status = HttpStatus.CONFLICT;
+
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(status.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(SelfReportException.class)
+    public ResponseEntity<ApiErrorDto> handleSelfReport(
+            SelfReportException ex
+    ) {
+        HttpStatus status = HttpStatus.FORBIDDEN;
+
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(status.value(), ex.getMessage()));
+    }
 }

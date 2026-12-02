@@ -15,6 +15,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.mynion.movies.dto.review.ReviewLikeResponseDto;
+import org.mynion.movies.service.ReviewLikeService;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.mynion.movies.dto.report.ReportRequestDto;
+import org.mynion.movies.dto.report.ReportResponseDto;
+import org.mynion.movies.service.ReportService;
 
 import java.util.List;
 
@@ -25,13 +31,19 @@ public class ReviewController {
 
     private final ReviewService reviewService;
     private final UserRepo userRepo;
+    private final ReviewLikeService reviewLikeService;
+    private final ReportService reportService;
 
     public ReviewController(
             ReviewService reviewService,
-            UserRepo userRepo
+            UserRepo userRepo,
+            ReviewLikeService reviewLikeService,
+            ReportService reportService
     ) {
         this.reviewService = reviewService;
         this.userRepo = userRepo;
+        this.reviewLikeService = reviewLikeService;
+        this.reportService = reportService;
     }
 
     @PostMapping
@@ -60,13 +72,15 @@ public class ReviewController {
             @RequestParam MediaType mediaType,
             @RequestParam @Positive Long tmdbId,
             @RequestParam(required = false) @Min(0) Integer seasonNumber,
-            @RequestParam(required = false) @Min(1) Integer episodeNumber
+            @RequestParam(required = false) @Min(1) Integer episodeNumber,
+            Authentication authentication
     ) {
         return reviewService.getMediaReviews(
                 mediaType,
                 tmdbId,
                 seasonNumber,
-                episodeNumber
+                episodeNumber,
+                getOptionalCurrentUserId(authentication)
         );
     }
 
@@ -75,14 +89,10 @@ public class ReviewController {
             @PathVariable @Positive Long id,
             Authentication authentication
     ) {
-        Long userId = authentication != null
-                && authentication.isAuthenticated()
-                && !(authentication.getPrincipal() instanceof String
-                && authentication.getPrincipal().equals("anonymousUser"))
-                ? getCurrentUserId(authentication)
-                : null;
-
-        return reviewService.getReview(id, userId);
+        return reviewService.getReview(
+                id,
+                getOptionalCurrentUserId(authentication)
+        );
     }
 
     @PutMapping("/{id}")
@@ -111,7 +121,10 @@ public class ReviewController {
     }
 
     private Long getCurrentUserId(Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated()) {
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+
             throw new org.springframework.security.access.AccessDeniedException(
                     "Wymagane jest zalogowanie."
             );
@@ -121,5 +134,64 @@ public class ReviewController {
                 .orElseThrow(UserNotFoundException::new);
 
         return user.getId();
+    }
+
+    @PutMapping("/{id}/like")
+    public ReviewLikeResponseDto likeReview(
+            @PathVariable @Positive Long id,
+            Authentication authentication
+    ) {
+        return reviewLikeService.likeReview(
+                id,
+                getCurrentUserId(authentication)
+        );
+    }
+
+    @DeleteMapping("/{id}/like")
+    public ReviewLikeResponseDto unlikeReview(
+            @PathVariable @Positive Long id,
+            Authentication authentication
+    ) {
+        return reviewLikeService.unlikeReview(
+                id,
+                getCurrentUserId(authentication)
+        );
+    }
+
+    @GetMapping("/{id}/likes")
+    public ReviewLikeResponseDto getLikes(
+            @PathVariable @Positive Long id,
+            Authentication authentication
+    ) {
+        return reviewLikeService.getLikes(
+                id,
+                getOptionalCurrentUserId(authentication)
+        );
+    }
+
+    private Long getOptionalCurrentUserId(
+            Authentication authentication
+    ) {
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            return null;
+        }
+
+        return getCurrentUserId(authentication);
+    }
+
+    @PostMapping("/{id}/report")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReportResponseDto createReport(
+            @PathVariable @Positive Long id,
+            @Valid @RequestBody ReportRequestDto request,
+            Authentication authentication
+    ) {
+        return reportService.createReport(
+                id,
+                getCurrentUserId(authentication),
+                request
+        );
     }
 }
