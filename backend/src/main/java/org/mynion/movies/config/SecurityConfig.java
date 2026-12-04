@@ -1,6 +1,10 @@
 package org.mynion.movies.config;
 
 import jakarta.servlet.DispatcherType;
+import org.mynion.movies.repository.UserRepo;
+import org.mynion.movies.security.UserBanFilter;
+import org.mynion.movies.service.UserBanService;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -69,7 +73,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            SecurityContextRepository securityContextRepository
+            SecurityContextRepository securityContextRepository,
+            UserRepo userRepo,
+            UserBanService userBanService
     ) throws Exception {
 
         http
@@ -79,6 +85,7 @@ public class SecurityConfig {
                 .securityContext(context -> context
                         .securityContextRepository(securityContextRepository)
                 )
+                .addFilterAfter(new UserBanFilter(userRepo, userBanService), SecurityContextHolderFilter.class)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 )

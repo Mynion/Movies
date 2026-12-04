@@ -7,13 +7,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class AdminUserMapper {
 
-    public AdminUserResponseDto toDto(User user) {
+    public AdminUserResponseDto toDto(User user, boolean banned) {
         return new AdminUserResponseDto(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
                 user.getRole(),
-                user.getCreatedAt()
+                user.getCreatedAt(),
+                banned
         );
     }
 }

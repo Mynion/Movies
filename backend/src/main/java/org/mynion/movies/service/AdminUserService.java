@@ -16,13 +16,16 @@ public class AdminUserService {
 
     private final UserRepo userRepo;
     private final AdminUserMapper adminUserMapper;
+    private final UserBanService userBanService;
 
     public AdminUserService(
             UserRepo userRepo,
-            AdminUserMapper adminUserMapper
+            AdminUserMapper adminUserMapper,
+            UserBanService userBanService
     ) {
         this.userRepo = userRepo;
         this.adminUserMapper = adminUserMapper;
+        this.userBanService = userBanService;
     }
 
     @Transactional(readOnly = true)
@@ -53,7 +56,7 @@ public class AdminUserService {
         }
 
         return users.stream()
-                .map(adminUserMapper::toDto)
+                .map(user -> adminUserMapper.toDto(user, userBanService.isBanned(user.getId())))
                 .toList();
     }
 
@@ -62,6 +65,6 @@ public class AdminUserService {
         User user = userRepo.findById(id)
                 .orElseThrow(UserNotFoundException::new);
 
-        return adminUserMapper.toDto(user);
+        return adminUserMapper.toDto(user, userBanService.isBanned(user.getId()));
     }
 }

@@ -11,9 +11,11 @@ import org.springframework.stereotype.Service;
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UserRepo userRepo;
+    private final UserBanService userBanService;
 
-    public CustomUserDetailsService(UserRepo userRepo) {
+    public CustomUserDetailsService(UserRepo userRepo, UserBanService userBanService) {
         this.userRepo = userRepo;
+        this.userBanService = userBanService;
     }
 
     @Override
@@ -28,6 +30,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .withUsername(user.getUsername())
                 .password(user.getPasswordHash())
                 .roles(user.getRole().name())
+                .accountLocked(userBanService.isBanned(user.getId()))
                 .build();
     }
 }

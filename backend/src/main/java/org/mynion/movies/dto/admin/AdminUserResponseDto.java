@@ -9,6 +9,7 @@ public record AdminUserResponseDto(
         String username,
         String email,
         UserRole role,
-        Instant createdAt
+        Instant createdAt,
+        boolean banned
 ) {
 }

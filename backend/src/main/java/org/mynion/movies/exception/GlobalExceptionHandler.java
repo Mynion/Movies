@@ -1,6 +1,7 @@
 package org.mynion.movies.exception;
 
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.security.authentication.LockedException;
 import org.mynion.movies.dto.ApiErrorDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,26 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler({UserAlreadyBannedException.class, UserNotBannedException.class})
+    public ResponseEntity<ApiErrorDto> handleBanConflict(RuntimeException ex) {
+        return buildError(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(AdminBanException.class)
+    public ResponseEntity<ApiErrorDto> handleAdminBan(AdminBanException ex) {
+        return buildError(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidBanExpirationException.class)
+    public ResponseEntity<ApiErrorDto> handleInvalidBanExpiration(InvalidBanExpirationException ex) {
+        return buildError(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(LockedException.class)
+    public ResponseEntity<ApiErrorDto> handleLockedAccount(LockedException ex) {
+        return buildError(HttpStatus.FORBIDDEN, "Twoje konto zostało zablokowane.");
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorDto> handleValidation(
