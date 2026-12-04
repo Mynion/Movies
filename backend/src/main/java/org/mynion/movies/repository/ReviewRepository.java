@@ -20,4 +20,13 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
             Long userId,
             Long mediaItemId
     );
+
+    List<Review> findByVisibilityOrderByCreatedAtDesc(
+            Visibility visibility
+    );
+
+    List<Review> findByVisibilityAndContentContainingIgnoreCaseOrderByCreatedAtDesc(
+            Visibility visibility,
+            String content
+    );
 }

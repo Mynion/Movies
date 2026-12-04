@@ -17,6 +17,13 @@ import org.mynion.movies.repository.ReviewRepository;
 import org.mynion.movies.repository.UserRepo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.mynion.movies.dto.report.AdminReportResponseDto;
+import org.mynion.movies.dto.report.UpdateReportStatusRequestDto;
+import org.mynion.movies.exception.ReportNotFoundException;
+import org.mynion.movies.exception.InvalidReportStatusException;
+import org.mynion.movies.exception.ReportAlreadyResolvedException;
+
+import java.util.List;
 
 @Service
 public class ReportService {
@@ -71,5 +78,54 @@ public class ReportService {
         Report saved = reportRepository.saveAndFlush(report);
 
         return reportMapper.toDto(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminReportResponseDto> getReports(
+            ReportStatus status
+    ) {
+        List<Report> reports;
+
+        if (status == null) {
+            reports = reportRepository
+                    .findAllByOrderByCreatedAtDesc();
+        } else {
+            reports = reportRepository
+                    .findByStatusOrderByCreatedAtDesc(status);
+        }
+
+        return reports.stream()
+                .map(reportMapper::toAdminDto)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public AdminReportResponseDto getReport(Long id) {
+
+        Report report = reportRepository.findById(id)
+                .orElseThrow(ReportNotFoundException::new);
+
+        return reportMapper.toAdminDto(report);
+    }
+
+    @Transactional
+    public AdminReportResponseDto updateReportStatus(
+            Long id,
+            UpdateReportStatusRequestDto request
+    ) {
+        Report report = reportRepository.findById(id)
+                .orElseThrow(ReportNotFoundException::new);
+
+        if (request.status() == ReportStatus.PENDING) {
+            throw new InvalidReportStatusException();
+        }
+
+        if (report.getStatus() != ReportStatus.PENDING) {
+            throw new ReportAlreadyResolvedException();
+        }
+
+        report.setStatus(request.status());
+
+        return reportMapper.toAdminDto(report);
     }
 }

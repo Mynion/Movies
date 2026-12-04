@@ -128,4 +128,11 @@ public class CommentService {
             throw new CommentAccessDeniedException();
         }
     }
+
+    @Transactional
+    public void deleteCommentAsAdmin(Long id) {
+        Comment comment = getPublicComment(id);
+
+        commentRepository.delete(comment);
+    }
 }

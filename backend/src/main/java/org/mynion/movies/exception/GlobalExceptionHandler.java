@@ -1,6 +1,7 @@
 package org.mynion.movies.exception;
 
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.security.authentication.LockedException;
 import org.mynion.movies.dto.ApiErrorDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,26 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler({UserAlreadyBannedException.class, UserNotBannedException.class})
+    public ResponseEntity<ApiErrorDto> handleBanConflict(RuntimeException ex) {
+        return buildError(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(AdminBanException.class)
+    public ResponseEntity<ApiErrorDto> handleAdminBan(AdminBanException ex) {
+        return buildError(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidBanExpirationException.class)
+    public ResponseEntity<ApiErrorDto> handleInvalidBanExpiration(InvalidBanExpirationException ex) {
+        return buildError(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(LockedException.class)
+    public ResponseEntity<ApiErrorDto> handleLockedAccount(LockedException ex) {
+        return buildError(HttpStatus.FORBIDDEN, "Twoje konto zostało zablokowane.");
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorDto> handleValidation(
@@ -241,6 +262,36 @@ public class GlobalExceptionHandler {
             SelfReportException ex
     ) {
         HttpStatus status = HttpStatus.FORBIDDEN;
+
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(status.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(ReportNotFoundException.class)
+    public ResponseEntity<ApiErrorDto> handleReportNotFound(
+            ReportNotFoundException ex
+    ) {
+        HttpStatus status = HttpStatus.NOT_FOUND;
+
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(status.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidReportStatusException.class)
+    public ResponseEntity<ApiErrorDto> handleInvalidReportStatus(
+            InvalidReportStatusException ex
+    ) {
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        return ResponseEntity.status(status)
+                .body(new ApiErrorDto(status.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(ReportAlreadyResolvedException.class)
+    public ResponseEntity<ApiErrorDto> handleReportAlreadyResolved(
+            ReportAlreadyResolvedException ex
+    ) {
+        HttpStatus status = HttpStatus.CONFLICT;
 
         return ResponseEntity.status(status)
                 .body(new ApiErrorDto(status.value(), ex.getMessage()));

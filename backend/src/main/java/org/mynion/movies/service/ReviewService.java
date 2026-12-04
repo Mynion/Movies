@@ -192,4 +192,41 @@ public class ReviewService {
                 commentsCount
         );
     }
+
+    @Transactional(readOnly = true)
+    public List<ReviewResponseDto> getAdminReviews(
+            String query,
+            Long adminId
+    ) {
+        List<Review> reviews;
+
+        if (query == null || query.isBlank()) {
+            reviews = reviewRepository
+                    .findByVisibilityOrderByCreatedAtDesc(
+                            Visibility.PUBLIC
+                    );
+        } else {
+            reviews = reviewRepository
+                    .findByVisibilityAndContentContainingIgnoreCaseOrderByCreatedAtDesc(
+                            Visibility.PUBLIC,
+                            query.trim()
+                    );
+        }
+
+        return reviews.stream()
+                .map(review -> buildResponse(review, adminId))
+                .toList();
+    }
+
+    @Transactional
+    public void deleteReviewAsAdmin(Long id) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(ReviewNotFoundException::new);
+
+        if (review.getVisibility() != Visibility.PUBLIC) {
+            throw new ReviewNotFoundException();
+        }
+
+        reviewRepository.delete(review);
+    }
 }
