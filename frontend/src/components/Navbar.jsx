@@ -4,27 +4,45 @@ import { Link, useNavigate } from "react-router";
 
 const API_URL = "http://localhost:8080/api";
 
-function Navbar({ search, setSearch }) {
+function Navbar({ search = "", setSearch = () => {} }) {
     const [user, setUser] = useState(null);
     const navigate = useNavigate();
 
     useEffect(() => {
-        fetch(`${API_URL}/auth/me`, {
-            credentials: "include",
-        })
-            .then((response) => {
+        let isMounted = true;
+
+        async function fetchUser() {
+            try {
+                const response = await fetch(`${API_URL}/auth/me`, {
+                    credentials: "include",
+                });
+
                 if (!response.ok) {
-                    setUser(null);
-                    return null;
+                    if (isMounted) {
+                        setUser(null);
+                    }
+                    return;
                 }
-                return response.json();
-            })
-            .then((data) => {
-                if (data) {
+
+                const data = await response.json();
+
+                if (isMounted) {
                     setUser(data);
                 }
-            })
-            .catch(() => setUser(null));
+            } catch (error) {
+                console.error("Nie udało się pobrać użytkownika:", error);
+
+                if (isMounted) {
+                    setUser(null);
+                }
+            }
+        }
+
+        fetchUser();
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     const handleLogout = async () => {
@@ -37,6 +55,8 @@ function Navbar({ search, setSearch }) {
             if (response.ok) {
                 setUser(null);
                 navigate("/login");
+            } else {
+                console.error("Nie udało się wylogować:", response.status);
             }
         } catch (error) {
             console.error("Błąd podczas wylogowywania:", error);
@@ -47,9 +67,9 @@ function Navbar({ search, setSearch }) {
         <nav className="bg-[#242426] border-b border-[#303034]">
             <div className="max-w-6xl mx-auto px-6 py-3 flex flex-wrap items-center justify-between gap-4">
 
-                <h1 className="text-xl font-bold text-white">
+                <Link to="/" className="text-xl font-bold text-white">
                     MovieDiary
-                </h1>
+                </Link>
 
                 <div className="flex flex-wrap items-center gap-6 text-sm text-gray-300">
 
@@ -63,15 +83,9 @@ function Navbar({ search, setSearch }) {
                             Seriale
                         </Link>
 
-                        <Link to="/rankings" className="text-gray-300 hover:text-white text-sm">
-                            Rankingi
+                        <Link to="/profile" className="text-gray-300 hover:text-white transition">
+                            Mój profil
                         </Link>
-
-                        {user && (
-                            <Link to="/lists" className="text-gray-300 hover:text-white text-sm">
-                                Moje listy
-                            </Link>
-                        )}
 
                         {user && (
                             <>
@@ -91,6 +105,15 @@ function Navbar({ search, setSearch }) {
                             </>
                         )}
 
+                        {user?.role === "ADMIN" && (
+                            <Link
+                                to="/admin"
+                                className="text-[#cf6054] hover:text-[#e8796e] font-medium text-sm"
+                            >
+                                Panel administratora
+                            </Link>
+                        )}
+
                         {user ? (
                             <button
                                 onClick={handleLogout}
@@ -100,11 +123,17 @@ function Navbar({ search, setSearch }) {
                             </button>
                         ) : (
                             <>
-                                <Link to="/login" className="text-gray-300 hover:text-white text-sm">
+                                <Link
+                                    to="/login"
+                                    className="text-gray-300 hover:text-white text-sm"
+                                >
                                     Zaloguj się
                                 </Link>
 
-                                <Link to="/register" className="text-gray-300 hover:text-white text-sm">
+                                <Link
+                                    to="/register"
+                                    className="text-gray-300 hover:text-white text-sm"
+                                >
                                     Rejestracja
                                 </Link>
                             </>
