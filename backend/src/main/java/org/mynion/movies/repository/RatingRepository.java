@@ -1,3 +1,4 @@
+
 package org.mynion.movies.repository;
 
 import org.mynion.movies.entity.Rating;
@@ -35,4 +36,18 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
     RatingStatsProjection getRatingStats(
             @Param("mediaItemId") Long mediaItemId
     );
+
+    @Query("""
+        SELECT
+            m.title,
+            AVG(r.value),
+            COUNT(r.id)
+        FROM Rating r
+        JOIN r.mediaItem m
+        WHERE m.mediaType =
+            org.mynion.movies.enums.MediaType.MOVIE
+        GROUP BY m.id, m.title
+        ORDER BY AVG(r.value) DESC, m.title ASC
+        """)
+    List<Object[]> findMovieRanking();
 }
