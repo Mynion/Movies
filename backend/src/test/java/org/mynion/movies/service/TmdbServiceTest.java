@@ -223,7 +223,7 @@ public class TmdbServiceTest {
         Long seriesId = 1396L;
 
         mockServer.expect(requestTo(
-                        BASE_URL + "/tv/" + seriesId + "?language=pl-PL"))
+                        BASE_URL + "/tv/" + seriesId + "?language=pl-PL&append_to_response=credits"))
                 .andRespond(withSuccess(
                         """
                                 {
@@ -404,7 +404,8 @@ public class TmdbServiceTest {
         Long seriesId = 999999L;
 
         mockServer.expect(requestTo(
-                        BASE_URL + "/tv/" + seriesId + "?language=pl-PL"))
+                        BASE_URL + "/tv/" + seriesId
+                                + "?language=pl-PL&append_to_response=credits"))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
 
         // Act & Assert
